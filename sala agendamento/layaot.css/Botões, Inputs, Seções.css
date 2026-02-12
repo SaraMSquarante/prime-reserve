@@ -1,0 +1,24 @@
+ 
+    .view-section { display: none; animation: fadeIn 0.3s; }
+    .view-section.active { display: block; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; }
+    .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; background: var(--primary); color: white; transition: 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-ghost { background: transparent; color: var(--secondary); }
+    .btn-danger-ghost { background: transparent; color: var(--danger); border: 1px solid #fee2e2; }
+    .btn-success { background: var(--success); color: white; }
+
+
+    .k-blue .kpi-icon { background: #e0e7ff; color: var(--primary); }
+    .k-green .kpi-icon { background: #dcfce7; color: var(--success); }
+    .k-red .kpi-icon { background: #fee2e2; color: var(--danger); }
+
+
+    @media (max-width: 900px) {
+        body { flex-direction: column; overflow: auto; }
+        aside { width: 100%; flex-direction: row; padding: 10px 20px; height: auto; align-items: center; justify-content: space-between; }
+        .menu, .company-name { display: none; }
+        .dashboard-split { grid-template-columns: 1fr; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }

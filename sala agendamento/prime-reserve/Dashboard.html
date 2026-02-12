@@ -1,0 +1,32 @@
+
+<div id="view-inicial" class="view-section active">
+    <div class="kpi-grid">
+        <div class="kpi-card k-blue"><div class="kpi-icon"><i class="bi bi-calendar-event"></i></div><div class="kpi-data"><h3 id="kpi-total">0</h3><p>Reservas Futuras</p></div></div>
+        <div class="kpi-card k-green"><div class="kpi-icon"><i class="bi bi-door-open"></i></div><div class="kpi-data"><h3 id="kpi-livres">0</h3><p>Salas Livres</p></div></div>
+        <div class="kpi-card k-red"><div class="kpi-icon"><i class="bi bi-clock"></i></div><div class="kpi-data"><h3 id="kpi-ocupadas">0</h3><p>Ocupadas Agora</p></div></div>
+    </div>
+    <div class="dashboard-split">
+        <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                <h4 style="margin:0">Ocupação Semanal</h4>
+                <button class="btn-ghost" onclick="exportarCSV()" style="font-size:0.8rem; color:var(--primary); border:1px solid var(--border); border-radius:4px; padding:4px 8px"><i class="bi bi-download"></i> Exportar Dados</button>
+            </div>
+            <div style="height: 250px; position: relative;"><canvas id="chartSemana"></canvas></div>
+        </div>
+        <div class="panel">
+            <h4>Agenda de Hoje</h4>
+            <div id="today-timeline" style="max-height: 250px; overflow-y: auto;"></div>
+        </div>
+    </div>
+    <div class="dashboard-split" style="grid-template-columns: 1fr 1fr;">
+        <div class="panel">
+            <h4>Por Sala</h4>
+            <div style="height: 200px;"><canvas id="chartSalas"></canvas></div>
+        </div>
+        <div class="panel" id="admin-panel">
+            <h4>Atalhos Admin</h4>
+            <button class="btn" onclick="navegar('salas')" style="width:100%; margin-bottom:10px">Gerenciar Salas</button>
+            <button class="btn btn-ghost" onclick="navegar('equipe')" style="width:100%; border:1px solid #ddd">Adicionar Usuário</button>
+        </div>
+    </div>
+</div>

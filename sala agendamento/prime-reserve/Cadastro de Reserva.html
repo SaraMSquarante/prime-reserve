@@ -1,0 +1,23 @@
+
+<div id="view-cadastro" class="view-section">
+    <div class="panel" style="max-width:600px; margin:auto">
+        <h3>Nova Reserva</h3>
+        <input type="hidden" id="edit-idx">
+        <label>Título</label><input id="titulo" required>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+            <div><label>Sala</label><select id="sala-select"></select></div>
+            <div><label>Responsável</label><input id="resp" required></div>
+        </div>
+        <label><input type="checkbox" id="multi" onchange="toggleFim()" style="width:auto"> Vários dias</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+            <div><label>Início</label><input type="date" id="dt-ini" required></div>
+            <div id="div-fim" style="display:none"><label>Fim</label><input type="date" id="dt-fim"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+            <div><label>Início (Horário)</label><input type="time" id="hr-ini" required></div>
+            <div><label>Fim (Horário)</label><input type="time" id="hr-fim" required></div>
+        </div>
+        <button class="btn" style="width:100%; margin-top:15px" onclick="tentarSalvarReserva()">Salvar</button>
+        <button class="btn btn-ghost" id="btn-cancel" style="width:100%; display:none" onclick="limpar()">Cancelar</button>
+    </div>
+</div>

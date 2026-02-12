@@ -1,0 +1,218 @@
+<div id="login-screen" class="auth-screen">
+    <div class="auth-card">
+        <h2 style="color:var(--primary); font-weight:800; margin-bottom:5px"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</h2>
+        <p style="color:#e76006; margin-bottom:20px">Acesso ao Sistema</p>
+        <form onsubmit="realizarLogin(event)">
+            <input id="login-user" type="text" placeholder="Usuário" required>
+            <input id="login-pass" type="password" placeholder="Senha" required>
+            <button type="submit" class="btn" style="width:100%">Entrar</button>
+        </form>
+        <div id="login-error" style="color:var(--danger); margin-top:10px; display:none; font-size:0.9rem">Credenciais inválidas!</div>
+        <a class="auth-link" onclick="toggleAuth('register')">Cadastrar nova Empresa (Admin)</a>
+    </div>
+</div>
+
+
+<div id="register-screen" class="auth-screen hidden">
+    <div class="auth-card" style="max-width:450px">
+        <h2 style="color:var(--primary); font-weight:800; margin-bottom:5px">Nova Empresa</h2>
+        <p style="color:#666; margin-bottom:20px">Você será o Administrador Principal</p>
+        <form onsubmit="realizarCadastroEmpresa(event)">
+            <input id="reg-empresa" type="text" placeholder="Nome da Empresa" required>
+            <input id="reg-nome" type="text" placeholder="Seu Nome Completo" required>
+            <input id="reg-user" type="text" placeholder="Usuário (Login)" required>
+            <input id="reg-pass" type="password" placeholder="Senha" required>
+            <button type="submit" class="btn" style="width:100%; margin-top:10px">Criar Conta Admin</button>
+        </form>
+        <a class="auth-link" onclick="toggleAuth('login')">Voltar para Login</a>
+    </div>
+</div>
+
+
+<div id="qr-modal" class="smart-modal">
+    <div class="modal-content">
+        <h3><i class="bi bi-qr-code"></i> Check-in</h3>
+        <p style="color:#666; font-size:0.9rem">Apresente este código na entrada da sala</p>
+        <div style="margin:20px auto; width:200px; height:200px; background:#eee">
+            <img id="qr-img" src="" alt="QR Code" style="width:100%; height:100%">
+        </div>
+        <p id="qr-desc" style="font-weight:bold; color:var(--primary)"></p>
+        <button class="btn btn-ghost" onclick="document.getElementById('qr-modal').classList.remove('active')">Fechar</button>
+    </div>
+</div>
+
+
+<div id="conflict-modal" class="smart-modal">
+    <div class="modal-content">
+        <div style="color:var(--warning); font-size:3rem; margin-bottom:10px"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>Horário Indisponível</h3>
+        <p style="color:#666">A sala está ocupada neste horário.</p>
+       
+        <div class="suggestion-box">
+            <strong><i class="bi bi-stars"></i> Sugestão Inteligente:</strong><br>
+            Encontramos um horário livre logo depois:<br>
+            <span id="suggest-time" style="font-size:1.2rem; font-weight:bold; display:block; margin-top:5px">--:--</span>
+        </div>
+       
+        <div style="display:flex; gap:10px">
+            <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('conflict-modal').classList.remove('active')">Cancelar</button>
+            <button class="btn btn-success" style="flex:1" id="btn-accept-suggest">Aceitar Troca</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="app-layout" id="app-layout">
+    <aside>
+        <div class="brand"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</div>
+        <div class="company-name" id="display-company">Empresa</div>
+        <ul class="menu">
+            <li><btn class="nav-btn active" onclick="navegar('inicial')"><i class="bi bi-speedometer2"></i> Dashboard</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('calendario')"><i class="bi bi-calendar-week"></i> Calendário</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('listagem')"><i class="bi bi-list-check"></i> Reservas</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('cadastro')"><i class="bi bi-plus-square"></i> Novo</btn></li>
+            <li id="menu-salas"><btn class="nav-btn" onclick="navegar('salas')"><i class="bi bi-door-open"></i> Salas</btn></li>
+            <li id="menu-equipe"><btn class="nav-btn" onclick="navegar('equipe')"><i class="bi bi-people"></i> Equipe</btn></li>
+        </ul>
+        <div style="margin-top:auto; padding-top:20px; border-top:1px solid #333">
+            <div style="font-size:0.9rem; font-weight:bold" id="user-display">Usuário</div>
+            <div style="font-size:0.75rem; color:#666" id="role-display">Cargo</div>
+            <button onclick="logout()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.8rem; margin-top:10px">Sair</button>
+        </div>
+    </aside>
+
+
+    <main>
+        <header>
+            <div>
+                <h2 id="page-title" style="margin:0">Dashboard</h2>
+                <div id="current-date" style="color:var(--secondary); font-size:0.9rem">Data</div>
+            </div>
+            <div id="weather-widget" class="weather-badge">
+                <i id="w-icon" class="bi bi-cloud-sun" style="font-size:1.2rem"></i>
+                <span id="w-temp">--°C</span>
+            </div>
+        </header>
+
+
+        <div id="view-inicial" class="view-section active">
+            <div class="kpi-grid">
+                <div class="kpi-card k-blue"><div class="kpi-icon"><i class="bi bi-calendar-event"></i></div><div class="kpi-data"><h3 id="kpi-total">0</h3><p>Reservas Futuras</p></div></div>
+                <div class="kpi-card k-green"><div class="kpi-icon"><i class="bi bi-door-open"></i></div><div class="kpi-data"><h3 id="kpi-livres">0</h3><p>Salas Livres</p></div></div>
+                <div class="kpi-card k-red"><div class="kpi-icon"><i class="bi bi-clock"></i></div><div class="kpi-data"><h3 id="kpi-ocupadas">0</h3><p>Ocupadas Agora</p></div></div>
+            </div>
+
+
+            <div class="dashboard-split">
+                <div class="panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                        <h4 style="margin:0">Ocupação Semanal</h4>
+                        <button class="btn-ghost" onclick="exportarCSV()" style="font-size:0.8rem; color:var(--primary); border:1px solid var(--border); border-radius:4px; padding:4px 8px">
+                            <i class="bi bi-download"></i> Exportar Dados
+                        </button>
+                    </div>
+                    <div style="height: 250px; position: relative;"><canvas id="chartSemana"></canvas></div>
+                </div>
+                <div class="panel">
+                    <h4>Agenda de Hoje</h4>
+                    <div id="today-timeline" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+
+            <div class="dashboard-split" style="grid-template-columns: 1fr 1fr;">
+                <div class="panel">
+                    <h4>Por Sala</h4>
+                    <div style="height: 200px;"><canvas id="chartSalas"></canvas></div>
+                </div>
+                <div class="panel" id="admin-panel">
+                    <h4>Atalhos Admin</h4>
+                    <button class="btn" onclick="navegar('salas')" style="width:100%; margin-bottom:10px">Gerenciar Salas</button>
+                    <button class="btn btn-ghost" onclick="navegar('equipe')" style="width:100%; border:1px solid #ddd">Adicionar Usuário</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="view-calendario" class="view-section">
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px">
+                    <h3 id="cal-month">Mês</h3>
+                    <div>
+                        <button class="btn btn-ghost" onclick="mudarMes(-1)"><i class="bi bi-chevron-left"></i></button>
+                        <button class="btn btn-ghost" onclick="mudarMes(1)"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px"></div>
+            </div>
+        </div>
+
+
+        <div id="view-listagem" class="view-section"><div class="panel" id="lista-reservas"></div></div>
+
+
+        <div id="view-cadastro" class="view-section">
+            <div class="panel" style="max-width:600px; margin:auto">
+                <h3>Nova Reserva</h3>
+                <input type="hidden" id="edit-idx">
+                <label>Título</label><input id="titulo">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Sala</label><select id="sala-select"></select></div>
+                    <div><label>Responsável</label><input id="resp"></div>
+                </div>
+                <label><input type="checkbox" id="multi" onchange="toggleFim()" style="width:auto"> Vários dias</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Início</label><input type="date" id="dt-ini"></div>
+                    <div id="div-fim" style="display:none"><label>Fim</label><input type="date" id="dt-fim"></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Início (Horário)</label><input type="time" id="hr-ini"></div>
+                    <div><label>Fim (Horário)</label><input type="time" id="hr-fim"></div>
+                </div>
+                <button class="btn" style="width:100%; margin-top:15px" onclick="tentarSalvarReserva()">Salvar</button>
+                <button class="btn btn-ghost" id="btn-cancel" style="width:100%; display:none" onclick="limpar()">Cancelar</button>
+            </div>
+        </div>
+
+
+        <div id="view-salas" class="view-section">
+            <div class="panel">
+                <h3>Gerenciar Salas</h3>
+                <div style="display:flex; gap:10px; margin-bottom:20px">
+                    <input type="color" id="cor-sala" value="#4f46e5" style="width:50px; height:42px; padding:0">
+                    <input id="nova-sala" placeholder="Nome da sala">
+                    <button class="btn" onclick="addSala()" style="width:auto">Add</button>
+                </div>
+                <div id="lista-salas"></div>
+            </div>
+        </div>
+
+
+        <div id="view-equipe" class="view-section">
+            <div class="panel">
+                <h3>Gestão da Equipe</h3>
+                <p style="color:#666; font-size:0.9rem; margin-bottom:20px">Adicione instrutores ou outros administradores.</p>
+                <div style="background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:20px">
+                    <h5 style="margin-top:0">Novo Usuário</h5>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:10px; align-items:end">
+                        <div><label style="font-size:0.8rem">Nome</label><input id="team-nome" placeholder="Ex: João Silva"></div>
+                        <div><label style="font-size:0.8rem">Login</label><input id="team-user" placeholder="Ex: joao"></div>
+                        <div><label style="font-size:0.8rem">Senha</label><input id="team-pass" type="text" placeholder="Senha"></div>
+                        <div><label style="font-size:0.8rem">Cargo</label>
+                            <select id="team-role" style="margin-bottom:0">
+                                <option value="instrutor">Instrutor</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="addUsuarioEquipe()" style="width:100%; margin-top:10px">Cadastrar Usuário</button>
+                </div>
+                <div id="lista-equipe"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+<div id="toast-container" style="position:fixed; top:20px; right:20px; z-index:9999"></div>
+

@@ -1,0 +1,23 @@
+
+<div id="view-equipe" class="view-section">
+    <div class="panel">
+        <h3>Gestão da Equipe</h3>
+        <p style="color:#666; font-size:0.9rem; margin-bottom:20px">Adicione instrutores ou outros administradores.</p>
+        <div style="background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:20px">
+            <h5 style="margin-top:0">Novo Usuário</h5>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:10px; align-items:end">
+                <div><label style="font-size:0.8rem">Nome</label><input id="team-nome" placeholder="Ex: João Silva"></div>
+                <div><label style="font-size:0.8rem">Login</label><input id="team-user" placeholder="Ex: joao"></div>
+                <div><label style="font-size:0.8rem">Senha</label><input id="team-pass" type="text" placeholder="Senha"></div>
+                <div><label style="font-size:0.8rem">Cargo</label>
+                    <select id="team-role" style="margin-bottom:0">
+                        <option value="instrutor">Instrutor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="addUsuarioEquipe()" style="width:100%; margin-top:10px">Cadastrar Usuário</button>
+        </div>
+        <div id="lista-equipe"></div>
+    </div>
+</div>

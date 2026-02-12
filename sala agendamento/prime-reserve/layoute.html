@@ -1,0 +1,39 @@
+<!--  LAYOUT PRINCIPAL DA APLICAÇÃO -->
+<div class="app-layout" id="app-layout">
+    
+    <!-- BARRA LATERAL (MENU) -->
+    <aside>
+        <div class="brand"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</div>
+        <div class="company-name" id="display-company">Empresa</div>
+        <ul class="menu">
+            <li><btn class="nav-btn active" onclick="navegar('inicial')"><i class="bi bi-speedometer2"></i> Dashboard</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('calendario')"><i class="bi bi-calendar-week"></i> Calendário</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('listagem')"><i class="bi bi-list-check"></i> Reservas</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('cadastro')"><i class="bi bi-plus-square"></i> Novo</btn></li>
+            <li id="menu-salas"><btn class="nav-btn" onclick="navegar('salas')"><i class="bi bi-door-open"></i> Salas</btn></li>
+            <li id="menu-equipe"><btn class="nav-btn" onclick="navegar('equipe')"><i class="bi bi-people"></i> Equipe</btn></li>
+        </ul>
+        <div style="margin-top:auto; padding-top:20px; border-top:1px solid #333">
+            <div style="font-size:0.9rem; font-weight:bold" id="user-display">Usuário</div>
+            <div style="font-size:0.75rem; color:#666" id="role-display">Cargo</div>
+            <button onclick="logout()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.8rem; margin-top:10px">Sair</button>
+        </div>
+    </aside>
+
+    <!--  CONTEÚDO PRINCIPAL -->
+    <main>
+        <header>
+            <div>
+                <h2 id="page-title" style="margin:0">Dashboard</h2>
+                <div id="current-date" style="color:var(--secondary); font-size:0.9rem">Data</div>
+            </div>
+            <div id="weather-widget" class="weather-badge">
+                <i id="w-icon" class="bi bi-cloud-sun" style="font-size:1.2rem"></i>
+                <span id="w-temp">--°C</span>
+            </div>
+        </header>
+
+        <!-- As seções de conteúdo (views) entram aqui -->
+
+    </main>
+</div>

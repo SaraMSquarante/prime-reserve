@@ -1,0 +1,13 @@
+
+<div id="view-calendario" class="view-section">
+    <div class="panel">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px">
+            <h3 id="cal-month">Mês</h3>
+            <div>
+                <button class="btn btn-ghost" onclick="mudarMes(-1)"><i class="bi bi-chevron-left"></i></button>
+                <button class="btn btn-ghost" onclick="mudarMes(1)"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </div>
+        <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px"></div>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+  <div id="login-screen" class="auth-screen">
+        <div class="auth-card">
+            <h2 style="color:var(--primary ); font-weight:800; margin-bottom:5px"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</h2>
+            <p style="color:#666; margin-bottom:20px">Acesso ao Sistema</p>
+            <form onsubmit="realizarLogin(event)">
+                <input id="login-user" type="text" placeholder="Usuário" required>
+                <input id="login-pass" type="password" placeholder="Senha" required>
+                <button type="submit" class="btn" style="width:100%">Entrar</button>
+            </form>
+            <div id="login-error" style="color:var(--danger); margin-top:10px; display:none; font-size:0.9rem">Credenciais inválidas!</div>
+            <a class="auth-link" onclick="toggleAuth('register')">Cadastrar nova Empresa (Admin)</a>
+        </div>
+    </div>

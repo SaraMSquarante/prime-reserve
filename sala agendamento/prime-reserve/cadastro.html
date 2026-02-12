@@ -1,0 +1,14 @@
+ <div id="register-screen" class="auth-screen hidden">
+        <div class="auth-card" style="max-width:450px">
+            <h2 style="color:var(--primary); font-weight:800; margin-bottom:5px">Nova Empresa</h2>
+            <p style="color:#666; margin-bottom:20px">Você será o Administrador Principal</p>
+            <form onsubmit="realizarCadastroEmpresa(event)">
+                <input id="reg-empresa" type="text" placeholder="Nome da Empresa" required>
+                <input id="reg-nome" type="text" placeholder="Seu Nome Completo" required>
+                <input id="reg-user" type="text" placeholder="Usuário (Login)" required>
+                <input id="reg-pass" type="password" placeholder="Senha" required>
+                <button type="submit" class="btn" style="width:100%; margin-top:10px">Criar Conta Admin</button>
+            </form>
+            <a class="auth-link" onclick="toggleAuth('login')">Voltar para Login</a>
+        </div>
+    </div>

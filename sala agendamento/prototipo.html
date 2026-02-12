@@ -1,0 +1,665 @@
+<html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>PrimeReserve Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<style>
+    :root {
+        --primary: #fc6500; --primary-dark: #ca7238;
+        --secondary: #64748b; --bg: #f3f4f6; --surface: #ffffff;
+        --text: #1e293b; --border: #e2e8f0;
+        --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+    }
+   
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+
+    /* AUTH */
+    .auth-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1e1e2d 0%, #2d2d44 100%); display: flex; justify-content: center; align-items: center; z-index: 10000; transition: opacity 0.5s; }
+    .auth-card { background: white; padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); animation: slideUp 0.4s ease-out; }
+    .hidden { display: none !important; }
+    .auth-link { color: var(--primary); cursor: pointer; font-size: 0.9rem; text-decoration: underline; margin-top: 15px; display: block; }
+
+
+    /* LAYOUT */
+    .app-layout { display: flex; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+    .app-layout.visible { opacity: 1; pointer-events: all; }
+
+
+    aside { width: 260px; background: #070301; color: #fff; display: flex; flex-direction: column; padding: 20px; transition: 0.3s; flex-shrink: 0; }
+    .brand { font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; color: #f86300; }
+    .company-name { font-size: 0.85rem; color: #ff6c0a; margin-bottom: 30px; padding-left: 34px; text-transform: uppercase; letter-spacing: 1px; }
+   
+    .menu { list-style: none; padding: 0; flex: 1; }
+    .menu li { margin-bottom: 8px; }
+    .menu btn { width: 100%; text-align: left; padding: 12px 15px; background: transparent; border: none; color: #94a3b8; cursor: pointer; border-radius: 8px; font-weight: 500; display: flex; align-items: center; gap: 12px; transition: 0.2s; font-size: 0.95rem; }
+    .menu btn:hover { background: rgba(241, 241, 241, 0.05); color: #fff; }
+    .menu btn.active { background: var(--primary); color: #fff; }
+
+
+    main { flex: 1; overflow-y: auto; padding: 30px; position: relative; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+   
+    .weather-badge { background: white; border: 1px solid var(--border); padding: 8px 16px; border-radius: 30px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: 0.3s; opacity: 0; }
+    .weather-badge.visible { opacity: 1; }
+   
+    /* MODAL INTELIGENTE */
+    .smart-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 5000; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .smart-modal.active { opacity: 1; pointer-events: all; }
+    .modal-content { background: white; padding: 30px; border-radius: 12px; width: 100%; max-width: 450px; text-align: center; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+    .suggestion-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: left; }
+
+
+    /* DASHBOARD */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .kpi-card { background: var(--surface); padding: 20px; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; gap: 20px; }
+    .kpi-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .kpi-data h3 { font-size: 1.8rem; margin: 0; font-weight: 700; }
+   
+    .dashboard-split { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
+    .panel { background: var(--surface); border-radius: 12px; padding: 20px; border: 1px solid var(--border); margin-bottom: 20px; }
+   
+    .timeline-item { display: flex; gap: 15px; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; }
+    .t-time { font-weight: 700; font-size: 0.9rem; width: 50px; color: var(--text); }
+    .t-room { font-size: 0.8rem; display: inline-block; padding: 2px 8px; border-radius: 4px; color: #fff; }
+
+
+    /* UI */
+    .view-section { display: none; animation: fadeIn 0.3s; }
+    .view-section.active { display: block; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; }
+    .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; background: var(--primary); color: white; transition: 0.2s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-ghost { background: transparent; color: var(--secondary); }
+    .btn-danger-ghost { background: transparent; color: var(--danger); border: 1px solid #fee2e2; }
+    .btn-success { background: var(--success); color: white; }
+
+
+    .k-blue .kpi-icon { background: #e0e7ff; color: var(--primary); }
+    .k-green .kpi-icon { background: #dcfce7; color: var(--success); }
+    .k-red .kpi-icon { background: #fee2e2; color: var(--danger); }
+
+
+    @media (max-width: 900px) {
+        body { flex-direction: column; overflow: auto; }
+        aside { width: 100%; flex-direction: row; padding: 10px 20px; height: auto; align-items: center; justify-content: space-between; }
+        .menu, .company-name { display: none; }
+        .dashboard-split { grid-template-columns: 1fr; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+
+<div id="login-screen" class="auth-screen">
+    <div class="auth-card">
+        <h2 style="color:var(--primary); font-weight:800; margin-bottom:5px"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</h2>
+        <p style="color:#e76006; margin-bottom:20px">Acesso ao Sistema</p>
+        <form onsubmit="realizarLogin(event)">
+            <input id="login-user" type="text" placeholder="Usuário" required>
+            <input id="login-pass" type="password" placeholder="Senha" required>
+            <button type="submit" class="btn" style="width:100%">Entrar</button>
+        </form>
+        <div id="login-error" style="color:var(--danger); margin-top:10px; display:none; font-size:0.9rem">Credenciais inválidas!</div>
+        <a class="auth-link" onclick="toggleAuth('register')">Cadastrar nova Empresa (Admin)</a>
+    </div>
+</div>
+
+
+<div id="register-screen" class="auth-screen hidden">
+    <div class="auth-card" style="max-width:450px">
+        <h2 style="color:var(--primary); font-weight:800; margin-bottom:5px">Nova Empresa</h2>
+        <p style="color:#666; margin-bottom:20px">Você será o Administrador Principal</p>
+        <form onsubmit="realizarCadastroEmpresa(event)">
+            <input id="reg-empresa" type="text" placeholder="Nome da Empresa" required>
+            <input id="reg-nome" type="text" placeholder="Seu Nome Completo" required>
+            <input id="reg-user" type="text" placeholder="Usuário (Login)" required>
+            <input id="reg-pass" type="password" placeholder="Senha" required>
+            <button type="submit" class="btn" style="width:100%; margin-top:10px">Criar Conta Admin</button>
+        </form>
+        <a class="auth-link" onclick="toggleAuth('login')">Voltar para Login</a>
+    </div>
+</div>
+
+
+<div id="qr-modal" class="smart-modal">
+    <div class="modal-content">
+        <h3><i class="bi bi-qr-code"></i> Check-in</h3>
+        <p style="color:#666; font-size:0.9rem">Apresente este código na entrada da sala</p>
+        <div style="margin:20px auto; width:200px; height:200px; background:#eee">
+            <img id="qr-img" src="" alt="QR Code" style="width:100%; height:100%">
+        </div>
+        <p id="qr-desc" style="font-weight:bold; color:var(--primary)"></p>
+        <button class="btn btn-ghost" onclick="document.getElementById('qr-modal').classList.remove('active')">Fechar</button>
+    </div>
+</div>
+
+
+<div id="conflict-modal" class="smart-modal">
+    <div class="modal-content">
+        <div style="color:var(--warning); font-size:3rem; margin-bottom:10px"><i class="bi bi-exclamation-triangle"></i></div>
+        <h3>Horário Indisponível</h3>
+        <p style="color:#666">A sala está ocupada neste horário.</p>
+       
+        <div class="suggestion-box">
+            <strong><i class="bi bi-stars"></i> Sugestão Inteligente:</strong><br>
+            Encontramos um horário livre logo depois:<br>
+            <span id="suggest-time" style="font-size:1.2rem; font-weight:bold; display:block; margin-top:5px">--:--</span>
+        </div>
+       
+        <div style="display:flex; gap:10px">
+            <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('conflict-modal').classList.remove('active')">Cancelar</button>
+            <button class="btn btn-success" style="flex:1" id="btn-accept-suggest">Aceitar Troca</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="app-layout" id="app-layout">
+    <aside>
+        <div class="brand"><i class="bi bi-grid-1x2-fill"></i> PrimeReserve</div>
+        <div class="company-name" id="display-company">Empresa</div>
+        <ul class="menu">
+            <li><btn class="nav-btn active" onclick="navegar('inicial')"><i class="bi bi-speedometer2"></i> Dashboard</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('calendario')"><i class="bi bi-calendar-week"></i> Calendário</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('listagem')"><i class="bi bi-list-check"></i> Reservas</btn></li>
+            <li><btn class="nav-btn" onclick="navegar('cadastro')"><i class="bi bi-plus-square"></i> Novo</btn></li>
+            <li id="menu-salas"><btn class="nav-btn" onclick="navegar('salas')"><i class="bi bi-door-open"></i> Salas</btn></li>
+            <li id="menu-equipe"><btn class="nav-btn" onclick="navegar('equipe')"><i class="bi bi-people"></i> Equipe</btn></li>
+        </ul>
+        <div style="margin-top:auto; padding-top:20px; border-top:1px solid #333">
+            <div style="font-size:0.9rem; font-weight:bold" id="user-display">Usuário</div>
+            <div style="font-size:0.75rem; color:#666" id="role-display">Cargo</div>
+            <button onclick="logout()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.8rem; margin-top:10px">Sair</button>
+        </div>
+    </aside>
+
+
+    <main>
+        <header>
+            <div>
+                <h2 id="page-title" style="margin:0">Dashboard</h2>
+                <div id="current-date" style="color:var(--secondary); font-size:0.9rem">Data</div>
+            </div>
+            <div id="weather-widget" class="weather-badge">
+                <i id="w-icon" class="bi bi-cloud-sun" style="font-size:1.2rem"></i>
+                <span id="w-temp">--°C</span>
+            </div>
+        </header>
+
+
+        <div id="view-inicial" class="view-section active">
+            <div class="kpi-grid">
+                <div class="kpi-card k-blue"><div class="kpi-icon"><i class="bi bi-calendar-event"></i></div><div class="kpi-data"><h3 id="kpi-total">0</h3><p>Reservas Futuras</p></div></div>
+                <div class="kpi-card k-green"><div class="kpi-icon"><i class="bi bi-door-open"></i></div><div class="kpi-data"><h3 id="kpi-livres">0</h3><p>Salas Livres</p></div></div>
+                <div class="kpi-card k-red"><div class="kpi-icon"><i class="bi bi-clock"></i></div><div class="kpi-data"><h3 id="kpi-ocupadas">0</h3><p>Ocupadas Agora</p></div></div>
+            </div>
+
+
+            <div class="dashboard-split">
+                <div class="panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                        <h4 style="margin:0">Ocupação Semanal</h4>
+                        <button class="btn-ghost" onclick="exportarCSV()" style="font-size:0.8rem; color:var(--primary); border:1px solid var(--border); border-radius:4px; padding:4px 8px">
+                            <i class="bi bi-download"></i> Exportar Dados
+                        </button>
+                    </div>
+                    <div style="height: 250px; position: relative;"><canvas id="chartSemana"></canvas></div>
+                </div>
+                <div class="panel">
+                    <h4>Agenda de Hoje</h4>
+                    <div id="today-timeline" style="max-height: 250px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+
+            <div class="dashboard-split" style="grid-template-columns: 1fr 1fr;">
+                <div class="panel">
+                    <h4>Por Sala</h4>
+                    <div style="height: 200px;"><canvas id="chartSalas"></canvas></div>
+                </div>
+                <div class="panel" id="admin-panel">
+                    <h4>Atalhos Admin</h4>
+                    <button class="btn" onclick="navegar('salas')" style="width:100%; margin-bottom:10px">Gerenciar Salas</button>
+                    <button class="btn btn-ghost" onclick="navegar('equipe')" style="width:100%; border:1px solid #ddd">Adicionar Usuário</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="view-calendario" class="view-section">
+            <div class="panel">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px">
+                    <h3 id="cal-month">Mês</h3>
+                    <div>
+                        <button class="btn btn-ghost" onclick="mudarMes(-1)"><i class="bi bi-chevron-left"></i></button>
+                        <button class="btn btn-ghost" onclick="mudarMes(1)"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px"></div>
+            </div>
+        </div>
+
+
+        <div id="view-listagem" class="view-section"><div class="panel" id="lista-reservas"></div></div>
+
+
+        <div id="view-cadastro" class="view-section">
+            <div class="panel" style="max-width:600px; margin:auto">
+                <h3>Nova Reserva</h3>
+                <input type="hidden" id="edit-idx">
+                <label>Título</label><input id="titulo">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Sala</label><select id="sala-select"></select></div>
+                    <div><label>Responsável</label><input id="resp"></div>
+                </div>
+                <label><input type="checkbox" id="multi" onchange="toggleFim()" style="width:auto"> Vários dias</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Início</label><input type="date" id="dt-ini"></div>
+                    <div id="div-fim" style="display:none"><label>Fim</label><input type="date" id="dt-fim"></div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                    <div><label>Início (Horário)</label><input type="time" id="hr-ini"></div>
+                    <div><label>Fim (Horário)</label><input type="time" id="hr-fim"></div>
+                </div>
+                <button class="btn" style="width:100%; margin-top:15px" onclick="tentarSalvarReserva()">Salvar</button>
+                <button class="btn btn-ghost" id="btn-cancel" style="width:100%; display:none" onclick="limpar()">Cancelar</button>
+            </div>
+        </div>
+
+
+        <div id="view-salas" class="view-section">
+            <div class="panel">
+                <h3>Gerenciar Salas</h3>
+                <div style="display:flex; gap:10px; margin-bottom:20px">
+                    <input type="color" id="cor-sala" value="#4f46e5" style="width:50px; height:42px; padding:0">
+                    <input id="nova-sala" placeholder="Nome da sala">
+                    <button class="btn" onclick="addSala()" style="width:auto">Add</button>
+                </div>
+                <div id="lista-salas"></div>
+            </div>
+        </div>
+
+
+        <div id="view-equipe" class="view-section">
+            <div class="panel">
+                <h3>Gestão da Equipe</h3>
+                <p style="color:#666; font-size:0.9rem; margin-bottom:20px">Adicione instrutores ou outros administradores.</p>
+                <div style="background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:20px">
+                    <h5 style="margin-top:0">Novo Usuário</h5>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:10px; align-items:end">
+                        <div><label style="font-size:0.8rem">Nome</label><input id="team-nome" placeholder="Ex: João Silva"></div>
+                        <div><label style="font-size:0.8rem">Login</label><input id="team-user" placeholder="Ex: joao"></div>
+                        <div><label style="font-size:0.8rem">Senha</label><input id="team-pass" type="text" placeholder="Senha"></div>
+                        <div><label style="font-size:0.8rem">Cargo</label>
+                            <select id="team-role" style="margin-bottom:0">
+                                <option value="instrutor">Instrutor</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="addUsuarioEquipe()" style="width:100%; margin-top:10px">Cadastrar Usuário</button>
+                </div>
+                <div id="lista-equipe"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+<div id="toast-container" style="position:fixed; top:20px; right:20px; z-index:9999"></div>
+
+
+<script>
+    // --- STATE ---
+    let currentUser = null;
+    let salas = JSON.parse(localStorage.getItem('db_salas')) || [];
+    let reservas = JSON.parse(localStorage.getItem('db_reservas')) || [];
+    let usuarios = JSON.parse(localStorage.getItem('db_usuarios')) || [];
+    let charts = {};
+
+
+    if(salas.length === 0) { salas = [{name:'Sala Principal', color:'#4f46e5'}, {name:'Sala Reunião', color:'#10b981'}]; localStorage.setItem('db_salas', JSON.stringify(salas)); }
+    if(usuarios.length === 0) { usuarios = [{user:'admin', pass:'123', name:'Admin Demo', role:'admin', company:'PrimeReserve Demo'}]; localStorage.setItem('db_usuarios', JSON.stringify(usuarios)); }
+
+
+    // --- AUTH ---
+    function toggleAuth(screen) {
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('register-screen').classList.add('hidden');
+        if(screen === 'login') document.getElementById('login-screen').classList.remove('hidden');
+        else document.getElementById('register-screen').classList.remove('hidden');
+        document.getElementById('login-error').style.display = 'none';
+    }
+    function realizarCadastroEmpresa(e) {
+        e.preventDefault();
+        const empresa = document.getElementById('reg-empresa').value;
+        const nome = document.getElementById('reg-nome').value;
+        const user = document.getElementById('reg-user').value.toLowerCase().trim();
+        const pass = document.getElementById('reg-pass').value;
+        if(usuarios.find(u => u.user === user)) return showToast('Usuário já existe!', 'error');
+        const novoAdmin = { user, pass, name: nome, role: 'admin', company: empresa };
+        usuarios.push(novoAdmin); localStorage.setItem('db_usuarios', JSON.stringify(usuarios));
+        loginSucesso(novoAdmin); toggleAuth('none');
+    }
+    function realizarLogin(e) {
+        e.preventDefault();
+        const u = document.getElementById('login-user').value.toLowerCase().trim();
+        const p = document.getElementById('login-pass').value;
+        const found = usuarios.find(user => user.user === u && user.pass === p);
+        if(found) loginSucesso(found); else document.getElementById('login-error').style.display = 'block';
+    }
+    function loginSucesso(userObj) {
+        currentUser = userObj;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('register-screen').classList.add('hidden');
+        const app = document.getElementById('app-layout');
+        app.classList.remove('hidden'); setTimeout(() => app.classList.add('visible'), 100);
+        document.getElementById('user-display').innerText = currentUser.name;
+        document.getElementById('role-display').innerText = currentUser.role === 'admin' ? 'Administrador' : 'Instrutor';
+        document.getElementById('display-company').innerText = currentUser.company;
+        const menuSalas = document.getElementById('menu-salas');
+        const menuEquipe = document.getElementById('menu-equipe');
+        const adminPanel = document.getElementById('admin-panel');
+        if(currentUser.role === 'instrutor') { menuSalas.classList.add('hidden'); menuEquipe.classList.add('hidden'); adminPanel.classList.add('hidden'); }
+        else { menuSalas.classList.remove('hidden'); menuEquipe.classList.remove('hidden'); adminPanel.classList.remove('hidden'); }
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR');
+        iniciarClima(); navegar('inicial'); showToast(`Bem-vindo, ${currentUser.name}!`);
+    }
+    function logout() { location.reload(); }
+
+
+    // --- SMART LOGIC: CONFLITO INTELIGENTE ---
+    function checkConflito(obj, ignoreIdx) {
+        return reservas.some((r,i) => {
+            if(ignoreIdx !== '' && i == ignoreIdx) return false;
+            if(r.sala !== obj.sala) return false;
+            const nI = new Date(obj.dataInicio+'T'+obj.horaInicio), nF = new Date((obj.multi?obj.dataFim:obj.dataInicio)+'T'+obj.horaFim);
+            const rI = new Date(r.dataInicio+'T'+r.horaInicio), rF = new Date((r.multi?r.dataFim:r.dataInicio)+'T'+r.horaFim);
+            return nI < rF && nF > rI;
+        });
+    }
+
+
+    // Calcula próximo horário livre (Incrementa 15min até achar vaga)
+    function encontrarProximaVaga(obj) {
+        let baseDate = new Date(obj.dataInicio + 'T' + obj.horaInicio);
+        let endDate = new Date(obj.dataInicio + 'T' + obj.horaFim);
+        let duration = endDate - baseDate; // em ms
+       
+        let attempts = 0;
+        let found = false;
+        let testObj = {...obj};
+
+
+        // Tenta achar vaga nas próximas 4 horas
+        while(attempts < 16 && !found) {
+            attempts++;
+            baseDate.setMinutes(baseDate.getMinutes() + 15); // Add 15 min
+           
+            // Recalcula strings de hora
+            let h = String(baseDate.getHours()).padStart(2,'0');
+            let m = String(baseDate.getMinutes()).padStart(2,'0');
+            testObj.horaInicio = `${h}:${m}`;
+           
+            // Recalcula fim
+            let endTest = new Date(baseDate.getTime() + duration);
+            let hF = String(endTest.getHours()).padStart(2,'0');
+            let mF = String(endTest.getMinutes()).padStart(2,'0');
+            testObj.horaFim = `${hF}:${mF}`;
+
+
+            // Ignora se passar de 22:00
+            if(baseDate.getHours() >= 22) break;
+
+
+            if(!checkConflito(testObj, '')) {
+                found = true;
+                return testObj;
+            }
+        }
+        return null;
+    }
+
+
+    function tentarSalvarReserva() {
+        const els={t:document.getElementById('titulo'),s:document.getElementById('sala-select'),r:document.getElementById('resp'),m:document.getElementById('multi'),di:document.getElementById('dt-ini'),df:document.getElementById('dt-fim'),hi:document.getElementById('hr-ini'),hf:document.getElementById('hr-fim'),idx:document.getElementById('edit-idx')};
+        if(!els.t.value || !els.di.value || !els.hi.value) return showToast('Preencha campos obrigatórios', 'error');
+
+
+        const obj = {titulo:els.t.value, sala:els.s.value, resp:els.r.value, multi:els.m.checked, dataInicio:els.di.value, dataFim:els.m.checked?els.df.value:els.di.value, horaInicio:els.hi.value, horaFim:els.hf.value};
+       
+        if(checkConflito(obj, els.idx.value)) {
+            // Se tiver conflito, aciona Inteligência
+            const sugestao = encontrarProximaVaga(obj);
+            if(sugestao) {
+                document.getElementById('suggest-time').innerText = `${sugestao.horaInicio} - ${sugestao.horaFim}`;
+                const modal = document.getElementById('conflict-modal');
+                modal.classList.add('active');
+               
+                document.getElementById('btn-accept-suggest').onclick = function() {
+                    obj.horaInicio = sugestao.horaInicio;
+                    obj.horaFim = sugestao.horaFim;
+                    persistirReserva(obj, els.idx.value);
+                    modal.classList.remove('active');
+                    showToast('Sugestão aceita com sucesso!');
+                };
+            } else {
+                showToast('Horário ocupado e sem vagas próximas.', 'error');
+            }
+            return;
+        }
+
+
+        persistirReserva(obj, els.idx.value);
+
+    }
+
+
+
+    function persistirReserva(obj, idx) {
+        if(idx!=='') reservas[idx]=obj; else reservas.push(obj);
+        localStorage.setItem('db_reservas', JSON.stringify(reservas));
+        limpar(); navegar('inicial'); showToast('Reserva salva!');
+    }
+function salvarReserva() {
+
+    const dados = new URLSearchParams();
+    dados.append("titulo", document.getElementById("titulo").value);
+    dados.append("sala", document.getElementById("sala").value);
+    dados.append("responsavel", document.getElementById("responsavel").value);
+    dados.append("data", document.getElementById("data").value);
+    dados.append("horaInicio", document.getElementById("horaInicio").value);
+    dados.append("horaFim", document.getElementById("horaFim").value);
+    dados.append("empresa", 1);
+
+    fetch("salvar_reserva.php", {
+        method: "POST",
+        body: dados
+    })
+    .then(response => response.text())
+    .then(data => {
+        alert(data);
+    });
+}
+function carregarReservas() {
+    fetch("listar_reservas.php")
+    .then(res => res.json())
+    .then(dados => {
+        console.log(dados);
+    });
+}
+
+
+    // --- INOVAÇÃO: EXPORTAR CSV ---
+    function exportarCSV() {
+        if(reservas.length === 0) return showToast('Sem dados para exportar', 'error');
+        let csv = 'Titulo,Sala,Responsavel,DataInicio,HoraInicio,HoraFim\n';
+        reservas.forEach(r => {
+            csv += `${r.titulo},${r.sala},${r.resp},${r.dataInicio},${r.horaInicio},${r.horaFim}\n`;
+        });
+       
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.setAttribute('hidden', '');
+        a.setAttribute('href', url);
+        a.setAttribute('download', `reservas_${pegarDataLocal()}.csv`);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Relatório baixado!');
+    }
+
+
+    // --- INOVAÇÃO: QR CODE ---
+    function mostrarQR(titulo, sala, hora) {
+        const modal = document.getElementById('qr-modal');
+        const img = document.getElementById('qr-img');
+        const desc = document.getElementById('qr-desc');
+       
+        const dados = `RESERVA CONFIRMADA | ${titulo} | ${sala} | ${hora}`;
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(dados)}`;
+        desc.innerText = `${titulo} - ${sala}`;
+        modal.classList.add('active');
+    }
+
+
+    // --- LISTAGEM COM QR CODE CLICK ---
+    function renderListagem() {
+        const l = document.getElementById('lista-reservas'); l.innerHTML = '';
+        reservas.forEach((r,i) => {
+            const cor = (salas.find(s=>s.name===r.sala)||{color:'#ccc'}).color;
+            const btnDel = currentUser.role === 'admin' ? `<button class="btn-danger-ghost" style="padding:4px 8px; cursor:pointer; border-radius:4px" onclick="event.stopPropagation(); delRes(${i})"><i class="bi bi-trash"></i></button>` : '';
+            // Adicionado evento onclick para QR Code
+            l.innerHTML += `<div onclick="mostrarQR('${r.titulo}', '${r.sala}', '${r.horaInicio}')" style="cursor:pointer; padding:15px; background:#fff; margin-bottom:10px; border-left:4px solid ${cor}; border-radius:4px; box-shadow:0 2px 4px rgba(0,0,0,0.02); display:flex; justify-content:space-between; transition:0.2s" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+                <div>
+                    <div style="display:flex; align-items:center; gap:5px"><strong>${r.titulo}</strong> <i class="bi bi-qr-code-scan" style="font-size:0.8rem; color:#aaa"></i></div>
+                    <small>(${r.sala})</small><br>
+                    <span style="color:#666; font-size:0.85rem">${r.dataInicio} ${r.multi ? 'até '+r.dataFim : ''} | ${r.horaInicio}-${r.horaFim}</span><br>
+                    <span style="font-size:0.8rem; color:#4f46e5"><i class="bi bi-person"></i> ${r.resp}</span>
+                </div>
+                <div>${btnDel}</div>
+            </div>`;
+        });
+    }
+
+
+    // --- FUNÇÕES MANTIDAS (Teams, Calendar, Charts, Utils) ---
+    function renderEquipe() {
+        const lista = document.getElementById('lista-equipe'); lista.innerHTML = '';
+        const equipe = usuarios.filter(u => u.company === currentUser.company);
+        equipe.forEach((u, i) => {
+            const realIndex = usuarios.findIndex(user => user.user === u.user);
+            let btnDelete = u.user !== currentUser.user ? `<button class="btn-danger-ghost" style="padding:5px 10px; font-size:0.8rem; cursor:pointer; border-radius:4px" onclick="delUsuario(${realIndex})"><i class="bi bi-trash"></i> Remover</button>` : `<span style="font-size:0.8rem; color:#aaa; font-style:italic">Você</span>`;
+            lista.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; padding:15px; border-bottom:1px solid #eee; background:#fff"><div><div style="font-weight:600">${u.name}</div><div style="font-size:0.8rem; color:#666">Login: <b>${u.user}</b> | Cargo: ${u.role === 'admin' ? '<span style="color:var(--primary)">Admin</span>' : 'Instrutor'}</div></div><div>${btnDelete}</div></div>`;
+        });
+    }
+    function addUsuarioEquipe() {
+        const nome=document.getElementById('team-nome').value, user=document.getElementById('team-user').value.toLowerCase().trim(), pass=document.getElementById('team-pass').value, role=document.getElementById('team-role').value;
+        if(!nome || !user || !pass) return showToast('Preencha campos', 'error');
+        if(usuarios.find(u => u.user === user)) return showToast('Login em uso', 'error');
+        usuarios.push({user, pass, name:nome, role, company:currentUser.company});
+        localStorage.setItem('db_usuarios', JSON.stringify(usuarios)); document.getElementById('team-nome').value=''; document.getElementById('team-user').value=''; document.getElementById('team-pass').value=''; renderEquipe(); showToast('Usuário adicionado!');
+    }
+    function delUsuario(index) { if(confirm('Remover usuário?')) { usuarios.splice(index, 1); localStorage.setItem('db_usuarios', JSON.stringify(usuarios)); renderEquipe(); showToast('Removido'); } }
+
+
+    function navegar(t) {
+        if((t==='salas' || t==='equipe') && currentUser.role==='instrutor') return showToast('Acesso restrito!', 'error');
+        document.querySelectorAll('.view-section').forEach(e=>e.classList.remove('active'));
+        document.getElementById('view-'+t).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+        const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.getAttribute('onclick').includes(t));
+        if(btn) btn.classList.add('active');
+        document.getElementById('page-title').innerText = t.charAt(0).toUpperCase() + t.slice(1);
+        if(t==='inicial') atualizarDash(); if(t==='calendario') renderCalendar(); if(t==='salas') renderSalas(); if(t==='listagem') renderListagem(); if(t==='equipe') renderEquipe(); if(t==='cadastro') renderSelects();
+    }
+
+
+    function pegarDataLocal() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+
+    function atualizarDash() {
+        const hojeStr = pegarDataLocal(); const agora = new Date();
+        const ocupadasAgora = reservas.filter(r => { const i = new Date(r.dataInicio+'T'+r.horaInicio); const f = new Date((r.multi?r.dataFim:r.dataInicio)+'T'+r.horaFim); return agora >= i && agora <= f; }).length;
+        const eventosHoje = reservas.filter(r => { const fim = r.multi ? r.dataFim : r.dataInicio; return hojeStr >= r.dataInicio && hojeStr <= fim; });
+        document.getElementById('kpi-total').innerText = reservas.length; document.getElementById('kpi-livres').innerText = Math.max(0, salas.length - ocupadasAgora); document.getElementById('kpi-ocupadas').innerText = ocupadasAgora;
+        const tl = document.getElementById('today-timeline'); tl.innerHTML = ''; if(eventosHoje.length === 0) tl.innerHTML = '<p style="color:#999; text-align:center; padding:20px">Nenhuma reunião hoje.</p>';
+        eventosHoje.sort((a,b) => a.horaInicio.localeCompare(b.horaInicio));
+        eventosHoje.forEach(r => { const cor = (salas.find(s=>s.name===r.sala)||{color:'#ccc'}).color; tl.innerHTML += `<div class="timeline-item"><div class="t-time">${r.horaInicio}</div><div style="flex:1"><div style="font-weight:600">${r.titulo}</div><span class="t-room" style="background:${cor}">${r.sala}</span><div style="font-size:0.75rem; color:#666">Resp: ${r.resp}</div></div></div>`; });
+        renderCharts();
+    }
+
+
+    function renderCharts() {
+        if(charts['semana']) charts['semana'].destroy(); if(charts['salas']) charts['salas'].destroy();
+        const labelsS = [], dataS = []; const hoje = new Date();
+        for(let i=0; i<7; i++) { const d = new Date(hoje); d.setDate(hoje.getDate() + i); const diaStr = d.toISOString().split('T')[0]; labelsS.push(String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0')); const qtd = reservas.filter(r => { const fim = r.multi ? r.dataFim : r.dataInicio; return diaStr >= r.dataInicio && diaStr <= fim; }).length; dataS.push(qtd); }
+        charts['semana'] = new Chart(document.getElementById('chartSemana'), { type: 'bar', data: { labels: labelsS, datasets: [{ label: 'Reservas', data: dataS, backgroundColor: '#4f46e5', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display:false} } } });
+        const labelsR = salas.map(s=>s.name); const dataR = salas.map(s => reservas.filter(r=>r.sala===s.name).length); const colorsR = salas.map(s=>s.color);
+        charts['salas'] = new Chart(document.getElementById('chartSalas'), { type: 'doughnut', data: { labels: labelsR, datasets: [{ data: dataR, backgroundColor: colorsR, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {position:'right'} } } });
+    }
+
+
+    function renderSalas() { const l = document.getElementById('lista-salas'); l.innerHTML = ''; salas.forEach((s,i) => { l.innerHTML += `<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee; align-items:center"><div style="display:flex; align-items:center; gap:10px"><div style="width:15px; height:15px; border-radius:50%; background:${s.color}"></div>${s.name}</div><button class="btn-danger-ghost" style="padding:4px 8px; border-radius:4px; cursor:pointer" onclick="delSala(${i})"><i class="bi bi-trash"></i></button></div>`; }); }
+    function addSala() { const n=document.getElementById('nova-sala').value, c=document.getElementById('cor-sala').value; if(n){ salas.push({name:n, color:c}); localStorage.setItem('db_salas', JSON.stringify(salas)); document.getElementById('nova-sala').value=''; renderSalas(); showToast('Sala adicionada!'); } }
+    function delSala(i) { salas.splice(i,1); localStorage.setItem('db_salas', JSON.stringify(salas)); renderSalas(); }
+
+
+    function renderSelects() { const s=document.getElementById('sala-select'); s.innerHTML=''; salas.forEach(x=>s.innerHTML+=`<option value="${x.name}">${x.name}</option>`); document.getElementById('resp').value = currentUser.name; }
+    function toggleFim() { document.getElementById('div-fim').style.display = document.getElementById('multi').checked ? 'block' : 'none'; }
+    function delRes(i) { reservas.splice(i,1); localStorage.setItem('db_reservas', JSON.stringify(reservas)); renderListagem(); }
+    function limpar() { document.getElementById('titulo').value=''; document.getElementById('edit-idx').value=''; document.getElementById('btn-cancel').style.display='none'; }
+
+
+    let curDate = new Date();
+    function mudarMes(d) { curDate.setMonth(curDate.getMonth()+d); renderCalendar(); }
+    function renderCalendar() {
+        const g = document.getElementById('cal-grid'); g.innerHTML = ''; const y = curDate.getFullYear(); const m = curDate.getMonth();
+        document.getElementById('cal-month').innerText = new Date(y, m).toLocaleString('pt-BR', {month:'long', year:'numeric'});
+        ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].forEach(d => g.innerHTML += `<div style="text-align:center; font-weight:bold; color:#64748b; font-size:0.8rem; border-bottom:1px solid #eee; margin-bottom:5px">${d}</div>`);
+        const fDay = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate();
+        for(let i = 0; i < fDay; i++) g.innerHTML += `<div style="min-height:90px"></div>`;
+        for(let d = 1; d <= days; d++) {
+            const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const evs = reservas.filter(r => iso >= r.dataInicio && iso <= (r.multi ? r.dataFim : r.dataInicio));
+            let h = `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:5px; min-height:90px; font-size:0.8rem; display:flex; flex-direction:column; gap:2px"><div style="font-weight:bold; color:${evs.length?'var(--primary)':'#333'}">${d}</div>`;
+            evs.forEach(e => { const c = (salas.find(s => s.name === e.sala) || {color:'#ccc'}).color; h += `<div style="background:${c}; color:#fff; border-radius:3px; padding:2px 4px; font-size:0.7rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis" title="${e.horaInicio} - ${e.titulo}">${e.horaInicio.substr(0,2)}h ${e.titulo}</div>`; });
+            g.innerHTML += h + '</div>';
+        }
+    }
+
+
+    function iniciarClima() {
+        const latPadrao = -19.9406; const lonPadrao = -43.4831;
+        if (navigator.geolocation) { navigator.geolocation.getCurrentPosition((pos) => buscarDadosClima(pos.coords.latitude, pos.coords.longitude), (err) => buscarDadosClima(latPadrao, lonPadrao), { timeout: 5000 }); } else { buscarDadosClima(latPadrao, lonPadrao); }
+    }
+    async function buscarDadosClima(lat, lon) {
+        try {
+            const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=auto`);
+            const data = await res.json();
+            document.getElementById('w-temp').innerText = `${Math.round(data.current_weather.temperature)}°C`;
+            document.getElementById('weather-widget').classList.add('visible');
+        } catch (e) { console.error(e); }
+    }
+
+
+    function showToast(m, t='success') {
+        const d = document.createElement('div'); d.style.cssText = `background:${t=='error'?'#ef4444':'#10b981'}; color:#fff; padding:10px 20px; border-radius:8px; margin-bottom:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); animation:fadeIn 0.3s`;
+        d.innerText = m; document.getElementById('toast-container').appendChild(d); setTimeout(()=>d.remove(), 3000);
+    }
+</script>
+</body>
+</html>
